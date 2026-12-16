@@ -150,7 +150,7 @@ flowchart TD
 
 ## 🔒 License
 
-Copyright &copy; 2024–2026 **Tharunkumar K**. All Rights Reserved.  
+Copyright &copy; **Tharunkumar K**. All Rights Reserved.  
 This repository is governed by a strict proprietary license. See [LICENSE.md](LICENSE.md) for full terms and authorization requirements.
 
 <!--
