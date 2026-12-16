@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
 
 # 🌊 AI FloodGuard
 
@@ -48,6 +48,50 @@ flowchart LR
 
 ---
 
+## Existing Solutions & Critical Gaps
+
+- **Isolated Threshold Alerts:** Conventional flood warning tools trigger static single-sensor alarms without correlating live rainfall, multi-hour weather forecasts, and historical river-level baselines.
+- **No Evacuation & Inundation Context:** Basic telemetry dashboards show raw water levels but fail to map flooded sectors or compute safe evacuation routes to open shelters.
+- **Unverified or Single-Language Broadcasts:** Automated alerts often lack human-in-the-loop (HITL) verification and multilingual delivery, delaying actionable warnings for diverse local populations.
+- **Fragmented Response Coordination:** Rescue dispatch, shelter capacity tracking, and responder communication frequently live in separate tools rather than a unified real-time command center.
+
+---
+
+## Proposed Solution
+
+**AI FloodGuard** unifies IoT hydrological telemetry, live weather ingestion, a four-agent AI decision pipeline, and real-time GIS emergency coordination into a single platform:
+- **Multi-Agent Risk & Routing Engine:** Combines `HydrologicalAgent`, `InundationAgent`, `RoutingAgent`, and `MultilingualAlertAgent` to score flood probability, classify severity (`LOW` to `CRITICAL`), model inundated zones, and generate safe evacuation polylines.
+- **Human-in-the-Loop Multilingual Alerting:** Generates emergency alerts in English, Tamil, and Hindi in a `pending_approval` state so authorized administrators can review and approve broadcasts before they are pushed over Socket.IO.
+- **Unified Command Center:** Streams live `sensor_update`, `alert:new`, `prediction_update`, and `new_message` events to a React + Leaflet GIS interface with rescue request queuing, shelter occupancy tracking, and role-based access control (`admin`, `coordinator`, `resident`).
+
+---
+
+## Technical Approach & System Architecture
+
+The backend runs an Express 4 + Socket.IO 4 server backed by PostgreSQL (`pg`) and Supabase, executing periodic IoT telemetry ticks (10s / 30s) that feed the four-agent pipeline and persist state in `activity_logs` and domain tables. Live weather and forecasts are fetched from OpenWeatherMap with automatic fallback to Open-Meteo.
+
+``mermaid
+flowchart TD
+    S["IoT Telemetry Swarm (10s / 30s Ticks)"] --> H["HydrologicalAgent (Water Level + Weather + History)"]
+    WX["OpenWeatherMap / Open-Meteo APIs"] --> H
+    H --> I["InundationAgent (Risk Classification: LOW to CRITICAL)"]
+    I --> R["RoutingAgent (Safe Evacuation Polylines & Shelters)"]
+    I --> M["MultilingualAlertAgent (EN / TA / HI Drafts)"]
+    M --> HITL["Admin HITL Gate (pending_approval -> approved)"]
+    HITL -->|"Socket.IO (alert:new, prediction_update)"| UI["React 19 + Leaflet GIS Command Center"]
+    S -->|"Socket.IO (sensor_update)"| UI
+    UI <-->|"REST + JWT RBAC"| API["Express 4 API & PostgreSQL / Supabase"]
+``
+
+---
+
+## Impact
+
+- **Faster, Grounded Early Warnings:** Fuses real-time water-level telemetry with live and forecasted rainfall to surface actionable flood risk classifications before critical thresholds are breached.
+- **Safer, Accessible Evacuations:** Pairs dynamic inundation modeling with shelter capacity tracking and multilingual (English, Tamil, Hindi) HITL-verified alerts.
+- **Coordinated Emergency Response:** Consolidates GIS situational awareness, prioritized rescue dispatch, and multi-role live chat into one auditable real-time system.
+
+---
 ## ✨ Key Features
 
 - **Multi-Agent Flood Intelligence Pipeline:** Coordinates four specialized backend agents (`HydrologicalAgent`, `InundationAgent`, `RoutingAgent`, and `MultilingualAlertAgent`) to score flood probability from sensor water levels, live rainfall, forecasts, and historical averages, classify risk (`LOW` to `CRITICAL`), simulate flooded sectors, and generate safe evacuation polylines.
